@@ -1,58 +1,13 @@
-# Uniclass Scheduler Frontend (Phase B)
+# Uniclass dashboard
 
-Banner-style frontend built with React + TypeScript + Vite.
+[Setup](../../README.md#run-locally) · [API](../backend/README.md) · [Evaluation](../../docs/EVALUATION.md)
 
-## Implemented Routes
+The [router](src/router.tsx) redirects visitors to `/login`. The administrator dashboard is at `/admin`. The development server listens on port 5000 and proxies `/api` to FastAPI on port 8000. The [client](src/api/client.ts) defaults to `/api/v1` and accepts `VITE_API_BASE_URL` for a separate API origin.
 
-- `/login`
-- `/student`
-- `/admin`
-- default redirect to `/login`
+## Check a change
 
-## Features
+From this directory, run `npm ci --workspaces=false`, then `npm run build` and `npm run lint`. Use `npm run dev -- --host 127.0.0.1` for local review.
 
-- JWT login with role-based redirect and protected routes.
-- Student registration portal:
-  - search/filter panel
-  - available classes table
-  - add/drop actions
-  - total credit summary with warnings
-  - inline error banners
-- Admin scheduling dashboard:
-  - generate schedule
-  - view unscheduled sections
-  - view suggestions
-  - expandable suggestion details
-- Weekly timetable grid:
-  - Admin: uses `/admin/schedule`
-  - Student: tries `/registration/schedule`, falls back to placeholder list
+For a functional check, use a disposable semester. Generate a regular schedule, inspect an instructor's [weekly grid](src/components/WeeklyTimetable.tsx), change a meeting and review conflicts. Compare the exported day, time and room against the grid. Repeat with summer rules.
 
-## API Configuration
-
-Default API base URL in the app is:
-
-- `/api/v1`
-
-Vite dev proxy forwards `/api` to:
-
-- `http://127.0.0.1:8000`
-
-If needed, override API base URL with `.env`:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
-```
-
-## Run
-
-```bash
-npm install
-npm run dev
-```
-
-## Verify
-
-```bash
-npm run build
-npm run lint
-```
+[AdminDashboardPage.tsx](src/pages/AdminDashboardPage.tsx) generates PDF, Word and spreadsheet exports in the browser using jsPDF, docx and SheetJS. The API provides schedule data.

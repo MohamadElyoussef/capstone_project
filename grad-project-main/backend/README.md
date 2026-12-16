@@ -1,29 +1,30 @@
-# Uniclass Scheduler Backend
+# Uniclass API
 
-FastAPI backend scaffold with linting, formatting, and tests for Phase 0.
+[Local setup](../../README.md#run-locally) · [Evaluation](../../docs/EVALUATION.md)
 
-## Setup
+FastAPI mounts the [router](app/api/router.py) under `/api/v1`. The [settings](app/core/config.py) load from the environment and a local `.env`. SQLite is the development default. Set `DATABASE_URL` for a separate PostgreSQL database and use an independent `SECRET_KEY` for each environment.
 
-1. Create a virtual environment:
-   - `py -3.14 -m venv .venv`
-2. Activate it:
-   - PowerShell: `.\\.venv\\Scripts\\Activate.ps1`
-3. Install dependencies:
-   - `py -m pip install --upgrade pip`
-   - `py -m pip install -r requirements.txt -r requirements-dev.txt`
+## Scheduling flow
 
-## Run
+| Endpoint relative to the API prefix | Purpose |
+| --- | --- |
+| `POST /admin/import` | Replace course data and optionally rooms. Back up first. |
+| `POST /admin/schedule/generate-async` | Start a regular timetable job |
+| `POST /admin/schedule/generate-summer-async` | Start a summer timetable job |
+| `GET /admin/schedule` | Read the weekly timetable |
+| `GET /admin/schedule/conflicts` | Check room and instructor overlaps |
+| `GET /admin/schedule/suggestions` | Review options for unresolved sections |
+| `GET /admin/schedule/audit-logs` | Review recorded operations |
 
-- `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`
+Both solver scripts use CP-SAT despite the historical `ga_` filenames. The regular solver can retry without the instructor gap limit. Inspect the outcome and active rules before treating the result as final. Job state lives in the API process.
 
-## Migrations and Seed (Phase 0)
+## Tests
 
-- Run migrations: `alembic upgrade head`
-- Run seed command: `python scripts/seed_data.py`
-- Note: seeding is a placeholder in Phase 0 and only prints a message.
+Run the following from this directory with the virtual environment active. Use a disposable database because startup and tests write records.
 
-## Quality
+```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
+DATABASE_URL=sqlite:///./local-test.db python -m pytest tests
+```
 
-- Format: `ruff format .`
-- Lint: `ruff check .`
-- Test: `pytest`
+For PowerShell, set `$env:DATABASE_URL="sqlite:///./local-test.db"` before running pytest. The [scheduling tests](tests/test_scheduling_phase4.py) cover overlaps, Friday restrictions, room eligibility, enrollment estimates and suggestions.

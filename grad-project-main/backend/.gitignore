@@ -13,3 +13,11 @@ __pycache__/
 # IDE folders
 .vscode/
 .idea/
+
+# Local development and test databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+.env.*
+!.env.example
