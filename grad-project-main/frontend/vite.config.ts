@@ -21,7 +21,7 @@ export default defineConfig({
         proxyTimeout: 600000,
         timeout: 600000,
         configure: (proxy) => {
-          proxy.on("error", (err, _req, _res) => {
+          proxy.on("error", (err) => {
             console.error("[proxy error]", err.message);
           });
         },

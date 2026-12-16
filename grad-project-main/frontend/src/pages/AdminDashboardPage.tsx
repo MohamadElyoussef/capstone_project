@@ -42,8 +42,6 @@ import {
   type UnscheduledSection,
   ApiError,
   clearSchedule,
-  generateSchedule,
-  generateSummerSchedule,
   startGenerateSchedule,
   startGenerateSummerSchedule,
   getScheduleJobStatus,
@@ -537,10 +535,7 @@ export function AdminDashboardPage() {
 
 
   useEffect(() => {
-    if (!editingSectionId) {
-      setAvailableSlots([]);
-      return;
-    }
+    if (!editingSectionId) return;
     const controller = new AbortController();
     const fetchSlots = async () => {
       setLoadingAvailableSlots(true);
@@ -851,6 +846,7 @@ export function AdminDashboardPage() {
       setSelectedDoctor(null);
       setSelectedDoctorSchedule(null);
       setEditingSectionId(null);
+      setAvailableSlots([]);
       setEditDays("");
       setEditStartTime("");
       setEditEndTime("");
@@ -906,6 +902,7 @@ export function AdminDashboardPage() {
         [instructorName]: response,
       }));
       setEditingSectionId(null);
+      setAvailableSlots([]);
       setEditDays("");
       setEditStartTime("");
       setEditEndTime("");
@@ -2862,6 +2859,7 @@ export function AdminDashboardPage() {
                                           <button
                                             type="button"
                                             onClick={() => {
+                                              if (editingSectionId !== sec.section_id) setAvailableSlots([]);
                                               setEditingSectionId(sec.section_id);
                                               setEditingSectionType(sec.section_type);
                                               setSelectedSlot(null);
@@ -2922,6 +2920,7 @@ export function AdminDashboardPage() {
                                           <button
                                             type="button"
                                             onClick={() => {
+                                              if (editingSectionId !== meeting.section_id) setAvailableSlots([]);
                                               setEditingSectionId(meeting.section_id);
                                               setEditingSectionType(meeting.section_type);
                                               setSelectedSlot(null);
